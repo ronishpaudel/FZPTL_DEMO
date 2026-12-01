@@ -1,0 +1,10 @@
+[project]
+name = "fzptl-booking-backend"
+version = "0.1.0"
+description = "Service Booking & Order Management System Backend (FastAPI + SQLAlchemy 2.0 + PostgreSQL)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --tb=short"

@@ -1,0 +1,18 @@
+# Cursor / IDE Agent Rules — FZPTL Service Booking & Order Management System
+
+Always read and follow AGENTS.md, backend/AGENTS.md, and frontend/AGENTS.md.
+
+Core Directives:
+- Backend: Python 3.11+, FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2, PostgreSQL, JWT + RBAC (CUSTOMER, ADMIN).
+- Frontend: React (Vite), React Router, TypeScript (strict, no `any`), Tailwind CSS, real backend integration.
+- Layered Architecture: Routers handle HTTP only -> Services enforce business rules & transactions -> Repositories run DB queries -> Models define ORM schema.
+- Booking Status State Machine:
+  - PENDING -> CONFIRMED | CANCELLED
+  - CONFIRMED -> IN_PROGRESS | CANCELLED
+  - IN_PROGRESS -> COMPLETED
+  - COMPLETED & CANCELLED are terminal.
+  - Customers can only cancel their own PENDING or CONFIRMED bookings.
+- Security: Hash passwords (bcrypt/argon2), validate JWT exp & role, never allow self-registration as ADMIN, enforce ownership on customer booking routes.
+- Database: Use Alembic migrations, timestamps (created_at, updated_at), proper FKs/indexes/constraints, eager load relationships to prevent N+1 queries.
+- Frontend: Protected routes by role, loading/error/empty states on every page, form validation, responsive layout, clean reusable components.
+- Testing & Verification: Write Pytest tests for auth, RBAC, services CRUD, booking creation/cancellation, and invalid status transitions. Run tests and type-checks after changes.
