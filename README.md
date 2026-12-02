@@ -181,6 +181,16 @@ Create `frontend/.env.local` from [frontend/.env.example](frontend/.env.example)
 VITE_API_URL=http://localhost:8000/api/v1
 ```
 
+### Quick Start Scripts (Windows)
+From the project root (`FZPTL`), you can run either service in one short command:
+```powershell
+# Terminal 1 (Backend on http://localhost:8000)
+.\run-backend
+
+# Terminal 2 (Frontend on http://localhost:5173)
+.\run-frontend
+```
+
 ### 2. Backend Setup, Migration & Seed
 ```powershell
 cd backend
