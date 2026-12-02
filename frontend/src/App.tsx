@@ -1,30 +1,117 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-
-function StarterPlaceholder() {
-  return (
-    <main className="min-h-screen flex items-center justify-center p-6 bg-slate-50">
-      <div className="max-w-lg w-full rounded-2xl bg-white p-8 shadow-sm border border-slate-200 text-center space-y-4">
-        <span className="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-          Part 0 Template Ready
-        </span>
-        <h1 className="text-2xl font-bold text-slate-900">
-          FZPTL Service Booking &amp; Order Management
-        </h1>
-        <p className="text-sm text-slate-600">
-          React 19 + Vite + React Router v7 + TypeScript + Tailwind CSS starter is configured and ready for Part 1.
-        </p>
-      </div>
-    </main>
-  );
-}
+import { AppLayout } from "@/components/layout/AppLayout";
+import { AuthProvider } from "@/context/AuthContext";
+import { LoginPage } from "@/pages/auth/LoginPage";
+import { RegisterPage } from "@/pages/auth/RegisterPage";
+import { NotFoundPage, PlaceholderPage } from "@/pages/PlaceholderPage";
+import { HomeRedirect, ProtectedRoute, PublicOnlyRoute } from "@/routes/ProtectedRoute";
 
 export function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="*" element={<StarterPlaceholder />} />
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<HomeRedirect />} />
+
+          <Route element={<PublicOnlyRoute />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={["CUSTOMER", "ADMIN"]} />}>
+            <Route element={<AppLayout />}>
+              <Route
+                path="/dashboard"
+                element={
+                  <PlaceholderPage
+                    title="Customer Dashboard"
+                    part="Part 3B"
+                    description="Upcoming bookings summary, status counts, and quick actions will live here."
+                  />
+                }
+              />
+              <Route
+                path="/services"
+                element={
+                  <PlaceholderPage
+                    title="Service Catalog"
+                    part="Part 2B"
+                    description="Searchable, filterable, paginated service catalog will live here."
+                  />
+                }
+              />
+              <Route
+                path="/services/:id"
+                element={
+                  <PlaceholderPage
+                    title="Service Details"
+                    part="Part 2B"
+                    description="Detailed service overview and booking CTA will live here."
+                  />
+                }
+              />
+              <Route
+                path="/bookings/new"
+                element={
+                  <PlaceholderPage
+                    title="Create Booking"
+                    part="Part 3B"
+                    description="Date/time slot picker and booking form will live here."
+                  />
+                }
+              />
+              <Route
+                path="/bookings"
+                element={
+                  <PlaceholderPage
+                    title="My Bookings"
+                    part="Part 3B"
+                    description="Personal booking history, details, and cancellation will live here."
+                  />
+                }
+              />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+            <Route element={<AppLayout />}>
+              <Route
+                path="/admin"
+                element={
+                  <PlaceholderPage
+                    title="Admin Dashboard"
+                    part="Part 3B"
+                    description="Admin KPIs, booking overview, and user summary will live here."
+                  />
+                }
+              />
+              <Route
+                path="/admin/services"
+                element={
+                  <PlaceholderPage
+                    title="Admin Service Management"
+                    part="Part 2B"
+                    description="Create, update, toggle availability, and deactivate services here."
+                  />
+                }
+              />
+              <Route
+                path="/admin/bookings"
+                element={
+                  <PlaceholderPage
+                    title="Admin Booking Management"
+                    part="Part 3B"
+                    description="Filter all bookings and transition booking statuses here."
+                  />
+                }
+              />
+            </Route>
+          </Route>
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
