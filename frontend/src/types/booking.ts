@@ -57,3 +57,25 @@ export interface BookingListQuery {
   sort_by?: "scheduled_at" | "created_at";
   sort_order?: "asc" | "desc";
 }
+
+export interface CustomerBookingStats {
+  total: number;
+  pending: number;
+  confirmed: number;
+  in_progress: number;
+  completed: number;
+  cancelled: number;
+}
+
+export interface AdminOverviewStats {
+  total_bookings: number;
+  pending_bookings: number;
+  confirmed_bookings: number;
+  in_progress_bookings: number;
+  completed_bookings: number;
+  cancelled_bookings: number;
+  total_services: number;
+  active_services: number;
+  total_customers: number;
+  completed_revenue: string;
+}

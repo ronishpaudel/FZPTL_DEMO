@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.enums import UserRole
@@ -37,3 +37,46 @@ class UserRepository:
         db.add(user)
         db.flush()
         return user
+
+    def list_users(
+        self,
+        db: Session,
+        *,
+        page: int = 1,
+        page_size: int = 10,
+        search: str | None = None,
+        role: UserRole | None = None,
+        sort_by: str = "created_at",
+        sort_order: str = "desc",
+    ) -> tuple[list[User], int]:
+        filters = []
+        if search:
+            pattern = f"%{search.strip()}%"
+            filters.append(or_(User.full_name.ilike(pattern), User.email.ilike(pattern)))
+        if role is not None:
+            filters.append(User.role == role)
+
+        count_stmt = select(func.count(User.id)).where(*filters)
+        total = int(db.scalar(count_stmt) or 0)
+
+        sort_columns = {
+            "created_at": User.created_at,
+            "full_name": User.full_name,
+            "email": User.email,
+        }
+        sort_col = sort_columns.get(sort_by, User.created_at)
+        order_expr = sort_col.asc() if sort_order == "asc" else sort_col.desc()
+
+        stmt = (
+            select(User)
+            .where(*filters)
+            .order_by(order_expr)
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+        )
+        items = list(db.scalars(stmt).all())
+        return items, total
+
+    def count_customers(self, db: Session) -> int:
+        stmt = select(func.count(User.id)).where(User.role == UserRole.CUSTOMER)
+        return int(db.scalar(stmt) or 0)

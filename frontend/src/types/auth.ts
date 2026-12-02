@@ -32,4 +32,6 @@ export interface UserListQuery {
   page_size?: number;
   search?: string;
   role?: UserRole;
+  sort_by?: "created_at" | "full_name" | "email";
+  sort_order?: "asc" | "desc";
 }
