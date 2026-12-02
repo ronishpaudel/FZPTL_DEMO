@@ -236,7 +236,7 @@ export function ServicesPage() {
               <Card key={service.id} className="flex flex-col justify-between hover:border-slate-300 transition-colors">
                 <CardContent className="pt-5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center rounded-md bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+                    <span className="inline-flex items-center rounded-md bg-[#F0FDFA] px-2.5 py-0.5 text-xs font-medium text-[#0F766E]">
                       {service.category}
                     </span>
                     <AvailabilityBadge
@@ -248,7 +248,7 @@ export function ServicesPage() {
                   <div>
                     <Link
                       to={`/services/${service.id}`}
-                      className="text-lg font-semibold text-slate-900 hover:text-indigo-600 transition-colors line-clamp-1"
+                      className="text-lg font-semibold text-[#141413] hover:text-[#0F766E] transition-colors line-clamp-1"
                     >
                       {service.name}
                     </Link>

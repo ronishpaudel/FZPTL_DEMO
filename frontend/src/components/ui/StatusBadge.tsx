@@ -11,7 +11,7 @@ const bookingStatusStyles: Record<BookingStatus, { label: string; classes: strin
   },
   IN_PROGRESS: {
     label: "In Progress",
-    classes: "bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-600/20",
+    classes: "bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-700/20",
   },
   COMPLETED: {
     label: "Completed",

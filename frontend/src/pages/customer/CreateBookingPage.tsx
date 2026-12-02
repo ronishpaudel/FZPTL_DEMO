@@ -139,7 +139,7 @@ export function CreateBookingPage() {
         <div>
           <Link
             to="/services"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-indigo-600"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#57564F] hover:text-[#0F766E]"
           >
             <ArrowLeft className="h-4 w-4" />
             Browse Services
@@ -232,7 +232,7 @@ export function CreateBookingPage() {
               {selectedService ? (
                 <>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-md">
+                    <span className="text-xs font-medium text-[#0F766E] bg-[#F0FDFA] px-2.5 py-0.5 rounded-md">
                       {selectedService.category}
                     </span>
                     <AvailabilityBadge

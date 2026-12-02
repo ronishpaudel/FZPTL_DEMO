@@ -31,7 +31,7 @@ export function Input({
         className={`block w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 ${
           error
             ? "border-rose-400 focus:border-rose-500 focus:ring-rose-200"
-            : "border-slate-300 focus:border-indigo-500 focus:ring-indigo-200"
+            : "border-[#D8D5CD] focus:border-[#0F766E] focus:ring-[#0F766E]/15"
         } disabled:bg-slate-100 disabled:text-slate-500 ${className}`}
         {...props}
       />

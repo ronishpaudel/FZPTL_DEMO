@@ -29,7 +29,7 @@ export function RegisterPage() {
       errors.fullName = "Full name must be at least 2 characters.";
     }
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      errors.email = "Please enter a valid email address.";
+      errors.email = "Enter a valid email address.";
     }
     if (password.length < 8) {
       errors.password = "Password must be at least 8 characters.";
@@ -66,14 +66,15 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
+    <div className="flex-1 flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white font-bold text-lg shadow-sm">
-            FZ
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Create your account</h1>
-          <p className="text-sm text-slate-600">Book services and track your orders in one place</p>
+        <div className="space-y-1.5">
+          <h1 className="font-display text-3xl tracking-tight text-[#141413]">
+            Create customer account
+          </h1>
+          <p className="text-sm text-[#57564F]">
+            Register to browse services and manage your bookings.
+          </p>
         </div>
 
         <Card>
@@ -127,15 +128,15 @@ export function RegisterPage() {
               />
 
               <Button type="submit" className="w-full" isLoading={isSubmitting}>
-                Create Customer Account
+                Create Account
               </Button>
             </form>
           </CardContent>
         </Card>
 
-        <p className="text-center text-sm text-slate-600">
-          Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-500">
+        <p className="text-sm text-[#57564F]">
+          Already registered?{" "}
+          <Link to="/login" className="font-semibold text-[#0F766E] hover:text-[#115E59]">
             Sign in
           </Link>
         </p>

@@ -141,7 +141,7 @@ export function AdminDashboardPage() {
                     {stats.pending_bookings} pending review
                   </p>
                 </div>
-                <div className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
+                <div className="rounded-xl bg-[#F0FDFA] p-3 text-[#0F766E]">
                   <CalendarCheck className="h-6 w-6" />
                 </div>
               </CardContent>
@@ -205,7 +205,7 @@ export function AdminDashboardPage() {
             <CardTitle>Latest Bookings</CardTitle>
             <Link
               to="/admin/bookings"
-              className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-500"
+              className="inline-flex items-center gap-1 text-sm font-medium text-[#0F766E] hover:text-[#115E59]"
             >
               Manage all
               <ArrowRight className="h-4 w-4" />

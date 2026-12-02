@@ -419,7 +419,7 @@ export function AdminServicesPage() {
               type="checkbox"
               checked={form.is_available}
               onChange={(e) => setForm((prev) => ({ ...prev, is_available: e.target.checked }))}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-[#D8D5CD] text-[#0F766E] focus:ring-[#0F766E]"
             />
             Available for customers to book immediately
           </label>

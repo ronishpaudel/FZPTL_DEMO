@@ -5,9 +5,9 @@ import type { UserRole } from "@/types";
 
 function FullPageLoader() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-3 text-slate-600">
-      <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
-      <p className="text-sm font-medium">Verifying your session...</p>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F7F6F2] gap-3 text-[#57564F]">
+      <Loader2 className="h-7 w-7 animate-spin text-[#0F766E]" />
+      <p className="text-sm font-medium">Checking session...</p>
     </div>
   );
 }
@@ -44,18 +44,4 @@ export function PublicOnlyRoute() {
   }
 
   return <Outlet />;
-}
-
-export function HomeRedirect() {
-  const { user, isAuthenticated, isLoading } = useAuth();
-
-  if (isLoading) {
-    return <FullPageLoader />;
-  }
-
-  if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return <Navigate to={user.role === "ADMIN" ? "/admin" : "/dashboard"} replace />;
 }

@@ -155,7 +155,7 @@ export function CustomerDashboardPage() {
           <CardTitle>Recent Bookings</CardTitle>
           <Link
             to="/bookings"
-            className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-500"
+            className="inline-flex items-center gap-1 text-sm font-medium text-[#0F766E] hover:text-[#115E59]"
           >
             View all
             <ArrowRight className="h-4 w-4" />

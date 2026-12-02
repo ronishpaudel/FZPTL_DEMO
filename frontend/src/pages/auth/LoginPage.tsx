@@ -24,7 +24,7 @@ export function LoginPage() {
     const nextErrors: { email?: string; password?: string } = {};
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      nextErrors.email = "Please enter a valid email address.";
+      nextErrors.email = "Enter a valid email address.";
     }
     if (!password) {
       nextErrors.password = "Password is required.";
@@ -49,7 +49,7 @@ export function LoginPage() {
       if (err instanceof ApiClientError) {
         setApiError(err.message);
       } else {
-        setApiError("Unable to reach the server. Please verify the backend is running.");
+        setApiError("Unable to reach the server. Check that the backend is running.");
       }
     } finally {
       setIsSubmitting(false);
@@ -64,14 +64,13 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
+    <div className="flex-1 flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white font-bold text-lg shadow-sm">
-            FZ
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Sign in to FZPTL</h1>
-          <p className="text-sm text-slate-600">Service Booking &amp; Order Management System</p>
+        <div className="space-y-1.5">
+          <h1 className="font-display text-3xl tracking-tight text-[#141413]">Sign in</h1>
+          <p className="text-sm text-[#57564F]">
+            Access your bookings or manage service orders.
+          </p>
         </div>
 
         <Card>
@@ -106,9 +105,9 @@ export function LoginPage() {
               </Button>
             </form>
 
-            <div className="border-t border-slate-100 pt-4 space-y-2">
-              <p className="text-xs font-medium text-slate-500 text-center">
-                Quick-fill seeded demo credentials
+            <div className="border-t border-[#E4E2DC] pt-4 space-y-2">
+              <p className="text-xs font-medium text-[#57564F]">
+                Seeded test accounts
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <Button
@@ -117,7 +116,7 @@ export function LoginPage() {
                   size="sm"
                   onClick={() => fillDemoCredentials("customer@fzptl.com", "Customer@12345")}
                 >
-                  Demo Customer
+                  Customer Demo
                 </Button>
                 <Button
                   type="button"
@@ -125,17 +124,17 @@ export function LoginPage() {
                   size="sm"
                   onClick={() => fillDemoCredentials("admin@fzptl.com", "Admin@12345")}
                 >
-                  Demo Admin
+                  Admin Demo
                 </Button>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <p className="text-center text-sm text-slate-600">
-          Don&apos;t have an account?{" "}
-          <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-500">
-            Create a customer account
+        <p className="text-sm text-[#57564F]">
+          New customer?{" "}
+          <Link to="/register" className="font-semibold text-[#0F766E] hover:text-[#115E59]">
+            Create an account
           </Link>
         </p>
       </div>

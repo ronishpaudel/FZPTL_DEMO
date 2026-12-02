@@ -46,7 +46,7 @@ export function ServiceDetailPage() {
       <div>
         <Link
           to="/services"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-indigo-600"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#57564F] hover:text-[#0F766E]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Service Catalog
@@ -72,7 +72,7 @@ export function ServiceDetailPage() {
         <Card>
           <CardContent className="p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0FDFA] px-3 py-1 text-xs font-semibold text-[#0F766E]">
                 <Tag className="h-3.5 w-3.5" />
                 {service.category}
               </span>
@@ -94,7 +94,7 @@ export function ServiceDetailPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                  <DollarSign className="h-4 w-4 text-indigo-600" />
+                  <DollarSign className="h-4 w-4 text-[#0F766E]" />
                   Price
                 </p>
                 <p className="mt-1 text-2xl font-bold text-slate-900">
@@ -104,7 +104,7 @@ export function ServiceDetailPage() {
 
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                  <Clock className="h-4 w-4 text-indigo-600" />
+                  <Clock className="h-4 w-4 text-[#0F766E]" />
                   Estimated Duration
                 </p>
                 <p className="mt-1 text-2xl font-bold text-slate-900">

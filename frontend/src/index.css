@@ -1,7 +1,28 @@
 @import "tailwindcss";
 
+:root {
+  --bg-canvas: #f7f6f2;
+  --bg-surface: #ffffff;
+  --border-hairline: #e4e2dc;
+  --ink-primary: #141413;
+  --ink-muted: #57564f;
+  --accent-primary: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #f0fdfa;
+}
+
 @layer base {
   body {
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+
+  .font-display {
+    font-family: "Instrument Serif", Georgia, serif;
+  }
+
+  .font-mono-code {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   }
 }

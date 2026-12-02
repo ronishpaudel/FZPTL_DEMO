@@ -12,21 +12,21 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:ring-indigo-500 shadow-xs disabled:bg-indigo-400",
+    "bg-[#0F766E] text-white hover:bg-[#115E59] focus-visible:ring-[#0F766E] disabled:bg-[#0F766E]/60",
   secondary:
-    "bg-slate-900 text-white hover:bg-slate-800 focus-visible:ring-slate-700 shadow-xs disabled:bg-slate-400",
+    "bg-[#141413] text-white hover:bg-[#2A2A28] focus-visible:ring-[#141413] disabled:bg-[#141413]/50",
   outline:
-    "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:ring-indigo-500 disabled:text-slate-400",
+    "border border-[#D8D5CD] bg-white text-[#141413] hover:bg-[#F3F1EC] focus-visible:ring-[#0F766E] disabled:text-stone-400",
   danger:
-    "bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500 shadow-xs disabled:bg-rose-400",
+    "bg-rose-700 text-white hover:bg-rose-800 focus-visible:ring-rose-600 disabled:bg-rose-400",
   ghost:
-    "bg-transparent text-slate-700 hover:bg-slate-100 focus-visible:ring-slate-400 disabled:text-slate-400",
+    "bg-transparent text-[#57564F] hover:bg-[#ECEAE3] hover:text-[#141413] focus-visible:ring-[#57564F] disabled:text-stone-400",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
   sm: "px-3 py-1.5 text-xs gap-1.5",
   md: "px-4 py-2 text-sm gap-2",
-  lg: "px-5 py-2.5 text-base gap-2",
+  lg: "px-5 py-2.5 text-sm gap-2",
 };
 
 export function Button({
