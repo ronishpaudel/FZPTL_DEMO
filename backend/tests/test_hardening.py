@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.cache import ServiceCache
-from app.core.config import settings
+from app.core.config import Settings, settings
 from app.core.security import create_access_token, hash_password
 from app.db.seed import SAMPLE_SERVICES, seed_database
 from app.models.enums import UserRole
@@ -254,3 +254,9 @@ def test_redis_cache_degrades_gracefully_when_unavailable(monkeypatch) -> None:
     assert cache.get_json(key) is None
     cache.set_json(key, {"items": []}, ttl_seconds=10)
     cache.invalidate_services()
+
+
+def test_settings_normalizes_cloud_database_urls() -> None:
+    assert Settings.normalize_database_url("postgres://u:p@host/db") == "postgresql+psycopg://u:p@host/db"
+    assert Settings.normalize_database_url("postgresql://u:p@host/db") == "postgresql+psycopg://u:p@host/db"
+    assert Settings.normalize_database_url("postgresql+psycopg://u:p@host/db") == "postgresql+psycopg://u:p@host/db"
