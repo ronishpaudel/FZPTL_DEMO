@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 import app.models  # noqa: F401
+from app.core.cache import service_cache
 from app.core.rate_limit import auth_rate_limiter
 from app.core.security import create_access_token, hash_password
 from app.db.base import Base
@@ -34,8 +35,10 @@ TestingSessionLocal = sessionmaker(
 @pytest.fixture(autouse=True)
 def reset_auth_rate_limiter() -> Generator[None, None, None]:
     auth_rate_limiter.reset()
+    service_cache.reset()
     yield
     auth_rate_limiter.reset()
+    service_cache.reset()
 
 
 @pytest.fixture()

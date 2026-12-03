@@ -2,7 +2,7 @@ from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_current_user, require_admin
@@ -22,6 +22,7 @@ service_catalog = ServiceCatalogService()
     summary="List services with search, filters, sorting, and pagination",
 )
 def list_services(
+    response: Response,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=12, ge=1, le=100),
     search: str | None = Query(default=None, max_length=120),
@@ -35,7 +36,7 @@ def list_services(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> PaginatedResponse[ServiceResponse]:
-    return service_catalog.list_services(
+    result, cache_hit = service_catalog.list_services_with_cache_status(
         db,
         current_user=current_user,
         page=page,
@@ -49,6 +50,8 @@ def list_services(
         sort_by=sort_by,
         sort_order=sort_order,
     )
+    response.headers["X-Cache"] = "HIT" if cache_hit else "MISS"
+    return result
 
 
 @router.get(
@@ -57,10 +60,15 @@ def list_services(
     summary="List distinct service categories",
 )
 def list_service_categories(
+    response: Response,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[str]:
-    return service_catalog.list_categories(db, current_user=current_user)
+    categories, cache_hit = service_catalog.list_categories_with_cache_status(
+        db, current_user=current_user
+    )
+    response.headers["X-Cache"] = "HIT" if cache_hit else "MISS"
+    return categories
 
 
 @router.get(
@@ -70,10 +78,15 @@ def list_service_categories(
 )
 def get_service(
     service_id: UUID,
+    response: Response,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> ServiceResponse:
-    return service_catalog.get_service(db, service_id=service_id, current_user=current_user)
+    service, cache_hit = service_catalog.get_service_with_cache_status(
+        db, service_id=service_id, current_user=current_user
+    )
+    response.headers["X-Cache"] = "HIT" if cache_hit else "MISS"
+    return service
 
 
 @router.post(

@@ -260,3 +260,57 @@ def test_settings_normalizes_cloud_database_urls() -> None:
     assert Settings.normalize_database_url("postgres://u:p@host/db") == "postgresql+psycopg://u:p@host/db"
     assert Settings.normalize_database_url("postgresql://u:p@host/db") == "postgresql+psycopg://u:p@host/db"
     assert Settings.normalize_database_url("postgresql+psycopg://u:p@host/db") == "postgresql+psycopg://u:p@host/db"
+
+
+def test_service_catalog_caching_hit_and_invalidation(
+    client: TestClient,
+    admin_headers: dict[str, str],
+    customer_headers: dict[str, str],
+) -> None:
+    created = client.post(
+        "/api/v1/services",
+        headers=admin_headers,
+        json={
+            "name": "Cached Service",
+            "description": "Service used to verify cache hit and invalidation.",
+            "category": "Caching",
+            "price": 100.00,
+            "duration_minutes": 60,
+        },
+    ).json()
+    svc_id = created["id"]
+
+    # First read -> MISS, second read -> HIT
+    list_miss = client.get("/api/v1/services", headers=customer_headers)
+    assert list_miss.status_code == 200
+    assert list_miss.headers.get("X-Cache") == "MISS"
+
+    list_hit = client.get("/api/v1/services", headers=customer_headers)
+    assert list_hit.status_code == 200
+    assert list_hit.headers.get("X-Cache") == "HIT"
+
+    detail_miss = client.get(f"/api/v1/services/{svc_id}", headers=customer_headers)
+    assert detail_miss.headers.get("X-Cache") == "MISS"
+    detail_hit = client.get(f"/api/v1/services/{svc_id}", headers=customer_headers)
+    assert detail_hit.headers.get("X-Cache") == "HIT"
+
+    cats_miss = client.get("/api/v1/services/categories", headers=customer_headers)
+    assert cats_miss.headers.get("X-Cache") == "MISS"
+    cats_hit = client.get("/api/v1/services/categories", headers=customer_headers)
+    assert cats_hit.headers.get("X-Cache") == "HIT"
+
+    # Admin update invalidates all service caches
+    patch_resp = client.patch(
+        f"/api/v1/services/{svc_id}",
+        headers=admin_headers,
+        json={"price": 125.00},
+    )
+    assert patch_resp.status_code == 200
+
+    list_after = client.get("/api/v1/services", headers=customer_headers)
+    assert list_after.headers.get("X-Cache") == "MISS"
+    assert Decimal(list_after.json()["items"][0]["price"]) == Decimal("125.00")
+
+    detail_after = client.get(f"/api/v1/services/{svc_id}", headers=customer_headers)
+    assert detail_after.headers.get("X-Cache") == "MISS"
+    assert Decimal(detail_after.json()["price"]) == Decimal("125.00")
