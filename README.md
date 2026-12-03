@@ -181,14 +181,18 @@ Create `frontend/.env.local` from [frontend/.env.example](frontend/.env.example)
 VITE_API_URL=http://localhost:8000/api/v1
 ```
 
-### Quick Start Scripts (Windows)
-From the project root (`FZPTL`), you can run either service in one short command:
+### Quick Start CLI (Windows)
+From the project root (`FZPTL`), start **both Backend and Frontend together** with one command:
 ```powershell
-# Terminal 1 (Backend on http://localhost:8000)
-.\run-backend
-
-# Terminal 2 (Frontend on http://localhost:5173)
-.\run-frontend
+.\fzptl run dev
+```
+Other available commands:
+```powershell
+.\fzptl run backend   # Start FastAPI Backend only (:8000)
+.\fzptl run frontend  # Start React Vite Frontend only (:5173)
+.\fzptl migrate       # Run Alembic migrations (upgrade head)
+.\fzptl seed          # Seed demo accounts & sample services
+.\fzptl test          # Run backend pytest + frontend typecheck & build
 ```
 
 ### 2. Backend Setup, Migration & Seed
