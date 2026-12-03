@@ -3,6 +3,7 @@ from datetime import timedelta
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.security import create_access_token, hash_password
 from app.models.enums import UserRole
 from app.models.user import User
@@ -120,3 +121,21 @@ def test_inactive_user_cannot_login_or_access_me(client: TestClient, db_session:
     me_resp = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert me_resp.status_code == 403
     assert me_resp.json()["error"]["code"] == "ACCOUNT_INACTIVE"
+
+
+def test_login_rate_limit_blocks_excessive_attempts(client: TestClient, customer_user: User) -> None:
+    for _ in range(settings.AUTH_RATE_LIMIT_MAX_ATTEMPTS):
+        resp = client.post(
+            "/api/v1/auth/login",
+            json={"email": customer_user.email, "password": "WrongPassword!"},
+        )
+        assert resp.status_code == 401
+
+    limited_resp = client.post(
+        "/api/v1/auth/login",
+        json={"email": customer_user.email, "password": "WrongPassword!"},
+    )
+    assert limited_resp.status_code == 429
+    body = limited_resp.json()
+    assert body["error"]["code"] == "RATE_LIMIT_EXCEEDED"
+    assert "Retry-After" in limited_resp.headers

@@ -59,6 +59,21 @@ class InvalidTransitionError(ConflictError):
         )
 
 
+class RateLimitExceededError(AppException):
+    def __init__(
+        self,
+        retry_after: int,
+        message: str = "Too many attempts. Please wait and try again.",
+    ) -> None:
+        self.retry_after = max(1, retry_after)
+        super().__init__(
+            code="RATE_LIMIT_EXCEEDED",
+            message=message,
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            details={"retry_after_seconds": self.retry_after},
+        )
+
+
 def _error_payload(code: str, message: str, details: Any = None) -> dict[str, Any]:
     return {"error": {"code": code, "message": message, "details": details}}
 
@@ -66,9 +81,11 @@ def _error_payload(code: str, message: str, details: Any = None) -> dict[str, An
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppException)
     async def handle_app_exception(_: Request, exc: AppException) -> JSONResponse:
+        headers = {"Retry-After": str(exc.retry_after)} if isinstance(exc, RateLimitExceededError) else None
         return JSONResponse(
             status_code=exc.status_code,
             content=_error_payload(exc.code, exc.message, exc.details),
+            headers=headers,
         )
 
     @app.exception_handler(RequestValidationError)

@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_current_user
+from app.core.rate_limit import rate_limit_login, rate_limit_register
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import AuthResponse, UserLoginRequest, UserRegisterRequest, UserResponse
@@ -15,6 +16,7 @@ auth_service = AuthService()
     "/register",
     response_model=AuthResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit_register)],
     summary="Register a new customer account",
 )
 def register(payload: UserRegisterRequest, db: Session = Depends(get_db)) -> AuthResponse:
@@ -25,6 +27,7 @@ def register(payload: UserRegisterRequest, db: Session = Depends(get_db)) -> Aut
     "/login",
     response_model=AuthResponse,
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(rate_limit_login)],
     summary="Authenticate and receive JWT access token",
 )
 def login(payload: UserLoginRequest, db: Session = Depends(get_db)) -> AuthResponse:

@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
     REDIS_ENABLED: bool = False
 
+    AUTH_RATE_LIMIT_MAX_ATTEMPTS: int = 10
+    AUTH_RATE_LIMIT_WINDOW_SECONDS: int = 60
+
     SEED_ADMIN_EMAIL: str = "admin@fzptl.com"
     SEED_ADMIN_PASSWORD: str = "Admin@12345"
     SEED_ADMIN_NAME: str = "System Administrator"
