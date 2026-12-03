@@ -69,17 +69,17 @@ export function LandingPage() {
   return (
     <div>
       <section className="mx-auto max-w-6xl px-4 pt-7 pb-12 sm:px-6 sm:pt-9 sm:pb-14 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center space-y-3">
+        <div className="mx-auto max-w-5xl text-center space-y-3.5">
           <p className="font-mono-code text-[11px] font-medium uppercase tracking-[0.16em] text-[#0F766E]">
             Service Booking &amp; Order Management
           </p>
 
-          <h1 className="font-display text-3xl leading-[1.08] tracking-tight text-[#141413] sm:text-4xl lg:text-[42px]">
-            Schedule services. Track every order.
+          <h1 className="font-display text-4xl leading-[1.06] tracking-tight text-[#141413] sm:text-5xl lg:text-[54px] font-bold lg:whitespace-nowrap">
+            Book verified experts, track every job.
           </h1>
 
-          <p className="mx-auto max-w-lg text-sm sm:text-[15px] leading-relaxed text-[#57564F]">
-            Customers pick an open time slot with upfront pricing. Admins manage services and guide every order from request to completion.
+          <p className="mx-auto max-w-2xl text-sm sm:text-base leading-relaxed text-[#57564F]">
+            Cleaning, plumbing, electrical, IT, and HVAC with upfront prices and clear order updates.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">

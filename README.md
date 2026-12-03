@@ -51,7 +51,7 @@ FZPTL/
 │   │   ├── repositories/        # Data-access queries, eager loading, row locks
 │   │   ├── schemas/             # Pydantic v2 request/response DTOs
 │   │   └── services/            # Business rules, overlap checks, booking state machine
-│   ├── tests/                   # Pytest unit & integration tests (24 test cases)
+│   ├── tests/                   # Pytest unit & integration tests (25 test cases)
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/
@@ -304,7 +304,7 @@ Interactive OpenAPI docs: **`GET /docs`** (Swagger) and **`GET /redoc`**. Base p
 cd backend
 .\.venv\Scripts\pytest.exe
 ```
-Covers 24 automated tests across:
+Covers 25 automated tests across:
 - Auth registration, role-escalation guard, duplicate email (`409`), login, login rate-limiting (`429`), JWT expiration/tampering (`401`), inactive accounts (`403`)
 - RBAC enforcement on admin routes & booking ownership (`403`)
 - Service CRUD, soft-delete, search/filter/sort/pagination, category visibility

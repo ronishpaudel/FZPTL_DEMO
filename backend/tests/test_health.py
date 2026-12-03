@@ -5,6 +5,19 @@ from app.main import app
 client = TestClient(app)
 
 
+def test_root_returns_friendly_status() -> None:
+    json_resp = client.get("/")
+    assert json_resp.status_code == 200
+    body = json_resp.json()
+    assert body["status"] == "ok"
+    assert body["health"] == "/api/v1/health"
+    assert body["docs"] == "/docs"
+
+    html_resp = client.get("/", headers={"Accept": "text/html"})
+    assert html_resp.status_code == 200
+    assert "API Connected" in html_resp.text
+
+
 def test_health_check_returns_ok() -> None:
     response = client.get("/api/v1/health")
     assert response.status_code == 200
