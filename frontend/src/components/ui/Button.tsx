@@ -1,13 +1,14 @@
-import type { ButtonHTMLAttributes } from "react";
-import { Loader2 } from "lucide-react";
+import type { ButtonHTMLAttributes, Ref } from "react";
+import { cn } from "@/lib/utils";
 
-type ButtonVariant = "primary" | "secondary" | "outline" | "danger" | "ghost";
-type ButtonSize = "sm" | "md" | "lg";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "danger" | "ghost";
+export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   isLoading?: boolean;
+  ref?: Ref<HTMLButtonElement>;
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
@@ -27,7 +28,25 @@ const sizeClasses: Record<ButtonSize, string> = {
   sm: "px-3 py-1.5 text-xs gap-1.5",
   md: "px-4 py-2 text-sm gap-2",
   lg: "px-5 py-2.5 text-sm gap-2",
+  icon: "size-8 p-0",
 };
+
+export function buttonVariants({
+  variant = "primary",
+  size = "md",
+  className = "",
+}: {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+} = {}): string {
+  return cn(
+    "inline-flex items-center justify-center rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed",
+    variantClasses[variant],
+    sizeClasses[size],
+    className,
+  );
+}
 
 export function Button({
   variant = "primary",
@@ -37,16 +56,24 @@ export function Button({
   className = "",
   children,
   type = "button",
+  ref,
   ...props
 }: ButtonProps) {
   return (
     <button
+      ref={ref}
       type={type}
       disabled={disabled || isLoading}
-      className={`inline-flex items-center justify-center rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      aria-busy={isLoading || undefined}
+      className={buttonVariants({ variant, size, className })}
       {...props}
     >
-      {isLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+      {isLoading && (
+        <span className="inline-flex items-center gap-1" aria-hidden="true">
+          <span className="h-1.5 w-1.5 rounded-full bg-current opacity-85 animate-pulse" />
+          <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60 animate-pulse" />
+        </span>
+      )}
       {children}
     </button>
   );
