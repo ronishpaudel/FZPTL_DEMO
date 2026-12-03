@@ -123,7 +123,7 @@ def run_tests() -> int:
 
 def print_help() -> None:
     print(
-        "Usage: .\\fzptl <command>\n\n"
+        "Usage: fzptl <command>\n\n"
         "Commands:\n"
         "  run dev       Start both Backend (:8000) and Frontend (:5173)\n"
         "  run backend   Start FastAPI Backend only\n"

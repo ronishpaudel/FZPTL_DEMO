@@ -184,15 +184,15 @@ VITE_API_URL=http://localhost:8000/api/v1
 ### Quick Start CLI (Windows)
 From the project root (`FZPTL`), start **both Backend and Frontend together** with one command:
 ```powershell
-.\fzptl run dev
+.\fzptl run dev   # or `fzptl run dev` if installed in PATH
 ```
 Other available commands:
 ```powershell
-.\fzptl run backend   # Start FastAPI Backend only (:8000)
-.\fzptl run frontend  # Start React Vite Frontend only (:5173)
-.\fzptl migrate       # Run Alembic migrations (upgrade head)
-.\fzptl seed          # Seed demo accounts & sample services
-.\fzptl test          # Run backend pytest + frontend typecheck & build
+fzptl run backend   # Start FastAPI Backend only (:8000)
+fzptl run frontend  # Start React Vite Frontend only (:5173)
+fzptl migrate       # Run Alembic migrations (upgrade head)
+fzptl seed          # Seed demo accounts & sample services
+fzptl test          # Run backend pytest + frontend typecheck & build
 ```
 
 ### 2. Backend Setup, Migration & Seed
