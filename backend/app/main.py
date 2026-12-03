@@ -37,6 +37,10 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    register_exception_handlers(app)
+    app.include_router(api_router, prefix=settings.API_V1_PREFIX)
+
+    app.add_middleware(RequestLoggingMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins_list,
@@ -44,10 +48,6 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.add_middleware(RequestLoggingMiddleware)
-
-    register_exception_handlers(app)
-    app.include_router(api_router, prefix=settings.API_V1_PREFIX)
 
     return app
 

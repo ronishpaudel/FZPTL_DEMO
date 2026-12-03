@@ -27,12 +27,7 @@ class BookingRepository:
         return db.scalar(stmt)
 
     def get_by_id_for_update(self, db: Session, booking_id: UUID) -> Booking | None:
-        stmt = (
-            select(Booking)
-            .options(joinedload(Booking.service), joinedload(Booking.customer))
-            .where(Booking.id == booking_id)
-            .with_for_update()
-        )
+        stmt = select(Booking).where(Booking.id == booking_id).with_for_update()
         return db.scalar(stmt)
 
     def has_overlapping_booking(
