@@ -338,4 +338,4 @@ npm run build
 ## Screenshots & Demo Video
 
 - Save UI screenshots inside `docs/screenshots/` before final submission (see checklist in [docs/demo-and-interview-guide.md](docs/demo-and-interview-guide.md)).
-- **Demo Video Link**: `<ADD_YOUR_VIDEO_LINK_HERE>`
+- **Demo Video Link**: https://drive.google.com/file/d/1tOMoYOLLTZl_F_OWI4hV-hF4YDHPKIBB/view?usp=sharing
