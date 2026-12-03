@@ -35,6 +35,7 @@ services:
       dockerfile: Dockerfile
     container_name: fzptl_backend
     restart: unless-stopped
+    command: ["sh", "-c", "alembic upgrade head && python -m app.db.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-fzptl_booking}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-this-to-a-long-random-secret-key}
@@ -42,7 +43,7 @@ services:
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
       REDIS_URL: redis://redis:6379/0
-      REDIS_ENABLED: ${REDIS_ENABLED:-false}
+      REDIS_ENABLED: ${REDIS_ENABLED:-true}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@fzptl.com}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Admin@12345}
