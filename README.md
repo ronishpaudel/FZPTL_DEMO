@@ -337,5 +337,22 @@ npm run build
 
 ## Screenshots & Demo Video
 
-- Save UI screenshots inside `docs/screenshots/` before final submission (see checklist in [docs/demo-and-interview-guide.md](docs/demo-and-interview-guide.md)).
 - **Demo Video Link**: https://drive.google.com/file/d/1tOMoYOLLTZl_F_OWI4hV-hF4YDHPKIBB/view?usp=sharing
+
+### Application Screenshots
+
+| Landing Page (`/`) | Login & Demo Quick-Fill (`/login`) |
+|---|---|
+| ![Landing Page](docs/screenshots/01-landing.png) | ![Login Page](docs/screenshots/02-login.png) |
+
+| Service Catalog (`/services`) | Create Booking & Order Summary (`/bookings/new`) |
+|---|---|
+| ![Service Catalog](docs/screenshots/03-customer-services.png) | ![Create Booking](docs/screenshots/04-create-booking.png) |
+
+| Customer Booking History (`/bookings`) | Admin Overview & User Directory (`/admin`) |
+|---|---|
+| ![Customer Bookings](docs/screenshots/05-my-bookings.png) | ![Admin Dashboard](docs/screenshots/06-admin-dashboard.png) |
+
+| Admin Booking Status Workflow (`/admin/bookings`) | FastAPI Swagger UI (`/docs`) |
+|---|---|
+| ![Admin Bookings](docs/screenshots/07-admin-bookings.png) | ![FastAPI Swagger Docs](docs/screenshots/08-swagger-docs.png) |
