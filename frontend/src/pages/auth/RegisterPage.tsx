@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert, Button, Card, CardContent, Input } from "@/components/ui";
 import { useAuth } from "@/hooks/useAuth";
-import { ApiClientError } from "@/lib/api";
+import { ApiClientError, getApiErrorMessage, getApiFieldErrors } from "@/lib/api";
 
 interface RegisterErrors {
   fullName?: string;
@@ -55,11 +55,19 @@ export function RegisterPage() {
       });
       navigate("/dashboard", { replace: true });
     } catch (err) {
-      if (err instanceof ApiClientError) {
-        setApiError(err.message);
-      } else {
-        setApiError("Unable to reach the server. Please try again.");
+      const serverFieldErrors = getApiFieldErrors(err);
+      if (Object.keys(serverFieldErrors).length > 0) {
+        setFieldErrors({
+          fullName: serverFieldErrors.full_name,
+          email: serverFieldErrors.email,
+          password: serverFieldErrors.password,
+        });
       }
+      setApiError(
+        err instanceof ApiClientError
+          ? getApiErrorMessage(err, "Registration failed.")
+          : "Unable to reach the server. Please try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -88,7 +96,12 @@ export function RegisterPage() {
                 autoComplete="name"
                 placeholder="Jane Doe"
                 value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                onChange={(e) => {
+                  setFullName(e.target.value);
+                  if (fieldErrors.fullName) {
+                    setFieldErrors((prev) => ({ ...prev, fullName: undefined }));
+                  }
+                }}
                 error={fieldErrors.fullName}
                 required
               />
@@ -99,7 +112,10 @@ export function RegisterPage() {
                 autoComplete="email"
                 placeholder="jane@example.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                }}
                 error={fieldErrors.email}
                 required
               />
@@ -111,7 +127,12 @@ export function RegisterPage() {
                 placeholder="Minimum 8 characters"
                 helperText="Use at least 8 characters."
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) {
+                    setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                  }
+                }}
                 error={fieldErrors.password}
                 required
               />
@@ -122,7 +143,12 @@ export function RegisterPage() {
                 autoComplete="new-password"
                 placeholder="Re-enter your password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  if (fieldErrors.confirmPassword) {
+                    setFieldErrors((prev) => ({ ...prev, confirmPassword: undefined }));
+                  }
+                }}
                 error={fieldErrors.confirmPassword}
                 required
               />

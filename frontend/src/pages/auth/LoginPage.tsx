@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Alert, Button, Card, CardContent, Input } from "@/components/ui";
 import { useAuth } from "@/hooks/useAuth";
-import { ApiClientError } from "@/lib/api";
+import { ApiClientError, getApiErrorMessage, getApiFieldErrors } from "@/lib/api";
 
 interface LocationState {
   from?: { pathname: string };
@@ -46,11 +46,18 @@ export function LoginPage() {
       const target = fromPath && fromPath !== "/login" ? fromPath : defaultRoute;
       navigate(target, { replace: true });
     } catch (err) {
-      if (err instanceof ApiClientError) {
-        setApiError(err.message);
-      } else {
-        setApiError("Unable to reach the server. Check that the backend is running.");
+      const serverFieldErrors = getApiFieldErrors(err);
+      if (Object.keys(serverFieldErrors).length > 0) {
+        setFieldErrors({
+          email: serverFieldErrors.email,
+          password: serverFieldErrors.password,
+        });
       }
+      setApiError(
+        err instanceof ApiClientError
+          ? getApiErrorMessage(err, "Unable to sign in.")
+          : "Unable to reach the server. Check that the backend is running.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -84,7 +91,10 @@ export function LoginPage() {
                 autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                }}
                 error={fieldErrors.email}
                 required
               />
@@ -95,7 +105,12 @@ export function LoginPage() {
                 autoComplete="current-password"
                 placeholder="Enter your password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) {
+                    setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                  }
+                }}
                 error={fieldErrors.password}
                 required
               />

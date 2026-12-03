@@ -1,4 +1,4 @@
-import type { ApiErrorDetail, ApiErrorEnvelope } from "@/types";
+import type { ApiErrorDetail, ApiErrorEnvelope, ValidationFieldError } from "@/types";
 import { clearAccessToken, getAccessToken } from "./storage";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
@@ -112,3 +112,42 @@ export const api = {
   delete: <T>(path: string) =>
     apiRequest<T>(path, { method: "DELETE" }),
 };
+
+function isValidationFieldError(item: unknown): item is ValidationFieldError {
+  return (
+    typeof item === "object" &&
+    item !== null &&
+    "field" in item &&
+    "message" in item &&
+    typeof (item as ValidationFieldError).field === "string" &&
+    typeof (item as ValidationFieldError).message === "string"
+  );
+}
+
+export function getApiFieldErrors(err: unknown): Record<string, string> {
+  if (!(err instanceof ApiClientError) || !Array.isArray(err.details)) {
+    return {};
+  }
+  const mapped: Record<string, string> = {};
+  for (const item of err.details) {
+    if (isValidationFieldError(item) && item.field && !mapped[item.field]) {
+      mapped[item.field] = item.message;
+    }
+  }
+  return mapped;
+}
+
+export function getApiErrorMessage(err: unknown, fallback: string): string {
+  if (!(err instanceof ApiClientError)) {
+    return fallback;
+  }
+  if (Array.isArray(err.details) && err.details.length > 0) {
+    const messages = err.details
+      .filter(isValidationFieldError)
+      .map((item) => (item.field ? `${item.field}: ${item.message}` : item.message));
+    if (messages.length > 0) {
+      return messages.join(" • ");
+    }
+  }
+  return err.message || fallback;
+}
