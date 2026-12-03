@@ -381,7 +381,7 @@ export function AdminServicesPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="Price (USD)"
+              label="Price (Rs.)"
               type="number"
               min={0}
               step="0.01"

@@ -161,7 +161,7 @@ export function ServicesPage() {
               <Input
                 type="number"
                 min={0}
-                placeholder="Min $"
+                placeholder="Min Rs."
                 aria-label="Minimum price"
                 value={minPrice}
                 onChange={(e) => {
@@ -172,7 +172,7 @@ export function ServicesPage() {
               <Input
                 type="number"
                 min={0}
-                placeholder="Max $"
+                placeholder="Max Rs."
                 aria-label="Maximum price"
                 value={maxPrice}
                 onChange={(e) => {

@@ -1,10 +1,11 @@
 export function formatCurrency(amount: string | number): string {
   const numeric = typeof amount === "string" ? Number.parseFloat(amount) : amount;
-  if (Number.isNaN(numeric)) return "$0.00";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
+  if (Number.isNaN(numeric)) return "Rs. 0.00";
+  const formatted = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(numeric);
+  return `Rs. ${formatted}`;
 }
 
 export function formatDuration(minutes: number): string {
