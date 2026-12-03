@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, CalendarCheck, DollarSign, Users, Wrench } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarCheck, Users, Wrench } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
   Alert,
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -90,114 +89,102 @@ export function AdminDashboardPage() {
   }, [loadUsers]);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Admin Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Monitor booking operations, service inventory, and registered accounts.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link to="/admin/services">
-            <Button variant="outline">
-              <Wrench className="h-4 w-4" />
-              Manage Services
-            </Button>
-          </Link>
-          <Link to="/admin/bookings">
-            <Button>
-              <CalendarCheck className="h-4 w-4" />
-              Manage Bookings
-            </Button>
-          </Link>
-        </div>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#141413]">
+          Admin Overview
+        </h1>
+        <p className="mt-1 text-sm sm:text-[15px] text-[#57564F]">
+          Monitor booking operations, service inventory, and registered accounts.
+        </p>
       </div>
 
       {overviewError && (
         <Alert variant="error" message={overviewError} onRetry={() => void loadOverview()} />
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {isLoadingOverview ? (
-          Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i}>
-              <CardContent className="p-5 space-y-2">
-                <Skeleton className="h-4 w-28" />
-                <Skeleton className="h-8 w-20" />
-              </CardContent>
-            </Card>
-          ))
-        ) : stats ? (
-          <>
-            <Card>
-              <CardContent className="p-5 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                    Total Bookings
-                  </p>
-                  <p className="mt-2 text-3xl font-bold text-slate-900">{stats.total_bookings}</p>
-                  <p className="mt-1 text-xs text-amber-700">
-                    {stats.pending_bookings} pending review
-                  </p>
+      {isLoadingOverview ? (
+        <div
+          className="overflow-hidden rounded-2xl bg-[#141413] border border-[#141413]"
+          aria-busy="true"
+          aria-label="Loading operations summary"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-5 p-6 sm:p-7">
+            <div className="space-y-2.5">
+              <Skeleton className="h-4 w-36 bg-white/10" />
+              <Skeleton className="h-10 w-48 bg-white/15" />
+              <Skeleton className="h-4 w-64 bg-white/10" />
+            </div>
+            <Skeleton className="h-10 w-40 rounded-full bg-white/15" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/10 border-t border-white/10 bg-white/[0.02]">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="flex items-start gap-3.5 px-6 py-5">
+                <Skeleton className="mt-1 h-5 w-5 rounded-md bg-white/15 shrink-0" />
+                <div className="space-y-2">
+                  <Skeleton className="h-6 w-12 bg-white/15" />
+                  <Skeleton className="h-3.5 w-24 bg-white/10" />
+                  <Skeleton className="h-3 w-28 bg-white/10" />
                 </div>
-                <div className="rounded-xl bg-[#F0FDFA] p-3 text-[#0F766E]">
-                  <CalendarCheck className="h-6 w-6" />
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : stats ? (
+        <section
+          aria-label="Operations summary"
+          className="overflow-hidden rounded-2xl bg-[#141413] text-[#F7F6F2] border border-[#141413]"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-5 p-6 sm:p-7">
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium text-[#B5B2A8]">Completed Revenue</p>
+              <p className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                {formatCurrency(stats.completed_revenue)}
+              </p>
+              <p className="text-sm text-[#B5B2A8]">
+                {stats.completed_bookings} completed orders at agreed booking prices
+              </p>
+            </div>
 
-            <Card>
-              <CardContent className="p-5 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                    Active Services
-                  </p>
-                  <p className="mt-2 text-3xl font-bold text-slate-900">{stats.active_services}</p>
-                  <p className="mt-1 text-xs text-slate-500">of {stats.total_services} total</p>
-                </div>
-                <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
-                  <Wrench className="h-6 w-6" />
-                </div>
-              </CardContent>
-            </Card>
+            <Link
+              to="/admin/bookings"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#141413] hover:bg-[#F3F1EC] transition-colors self-start"
+            >
+              Manage Bookings
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
 
-            <Card>
-              <CardContent className="p-5 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                    Customers
-                  </p>
-                  <p className="mt-2 text-3xl font-bold text-slate-900">{stats.total_customers}</p>
-                  <p className="mt-1 text-xs text-slate-500">Registered accounts</p>
-                </div>
-                <div className="rounded-xl bg-purple-50 p-3 text-purple-600">
-                  <Users className="h-6 w-6" />
-                </div>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/10 border-t border-white/10 bg-white/[0.02]">
+            <div className="flex items-start gap-3.5 px-6 py-5">
+              <CalendarCheck className="mt-1 h-5 w-5 shrink-0 text-[#5EEAD4]" aria-hidden="true" />
+              <div>
+                <p className="text-2xl font-bold text-white leading-none">{stats.total_bookings}</p>
+                <p className="mt-1.5 text-sm font-medium text-[#E4E2DC]">Total bookings</p>
+                <p className="text-xs text-[#9E9B92]">{stats.pending_bookings} pending review</p>
+              </div>
+            </div>
 
-            <Card>
-              <CardContent className="p-5 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                    Completed Revenue
-                  </p>
-                  <p className="mt-2 text-3xl font-bold text-slate-900">
-                    {formatCurrency(stats.completed_revenue)}
-                  </p>
-                  <p className="mt-1 text-xs text-emerald-700">
-                    {stats.completed_bookings} completed orders
-                  </p>
-                </div>
-                <div className="rounded-xl bg-emerald-50 p-3 text-emerald-600">
-                  <DollarSign className="h-6 w-6" />
-                </div>
-              </CardContent>
-            </Card>
-          </>
-        ) : null}
-      </div>
+            <div className="flex items-start gap-3.5 px-6 py-5">
+              <Wrench className="mt-1 h-5 w-5 shrink-0 text-[#5EEAD4]" aria-hidden="true" />
+              <div>
+                <p className="text-2xl font-bold text-white leading-none">{stats.active_services}</p>
+                <p className="mt-1.5 text-sm font-medium text-[#E4E2DC]">Active services</p>
+                <p className="text-xs text-[#9E9B92]">of {stats.total_services} total</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3.5 px-6 py-5">
+              <Users className="mt-1 h-5 w-5 shrink-0 text-[#5EEAD4]" aria-hidden="true" />
+              <div>
+                <p className="text-2xl font-bold text-white leading-none">{stats.total_customers}</p>
+                <p className="mt-1.5 text-sm font-medium text-[#E4E2DC]">Customers</p>
+                <p className="text-xs text-[#9E9B92]">Registered accounts</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
@@ -208,15 +195,24 @@ export function AdminDashboardPage() {
               className="inline-flex items-center gap-1 text-sm font-medium text-[#0F766E] hover:text-[#115E59]"
             >
               Manage all
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </CardHeader>
           <CardContent className="p-0">
             {isLoadingOverview ? (
-              <div className="p-6 space-y-3">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
+              <div className="divide-y divide-[#F0EFEA]" aria-busy="true">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="flex items-center justify-between gap-3 px-6 py-4">
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-44" />
+                      <Skeleton className="h-3.5 w-52" />
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <Skeleton className="h-4 w-16" />
+                      <Skeleton className="h-5 w-20 rounded-full" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : recentBookings.length === 0 ? (
               <div className="p-6">
@@ -226,19 +222,19 @@ export function AdminDashboardPage() {
                 />
               </div>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#F0EFEA]">
                 {recentBookings.map((b) => (
-                  <div key={b.id} className="flex items-center justify-between gap-3 px-6 py-3.5">
+                  <div key={b.id} className="flex items-center justify-between gap-3 px-6 py-4">
                     <div className="min-w-0">
-                      <p className="font-semibold text-slate-900 truncate">
+                      <p className="text-[15px] font-semibold text-[#141413] truncate">
                         {b.service?.name ?? "Service"}
                       </p>
-                      <p className="text-xs text-slate-500 truncate">
-                        {b.customer?.full_name} • {formatDateTime(b.scheduled_at)}
+                      <p className="mt-0.5 text-sm text-[#57564F] truncate">
+                        {b.customer?.full_name} · {formatDateTime(b.scheduled_at)}
                       </p>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="text-sm font-semibold text-slate-900">
+                      <span className="text-[15px] font-semibold text-[#141413]">
                         {formatCurrency(b.total_price)}
                       </span>
                       <StatusBadge status={b.status} />
@@ -255,7 +251,7 @@ export function AdminDashboardPage() {
             <CardTitle>User Directory</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div className="sm:col-span-2">
                 <Input
                   placeholder="Search users by name or email..."
@@ -284,10 +280,16 @@ export function AdminDashboardPage() {
             )}
 
             {isLoadingUsers ? (
-              <div className="space-y-2">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
+              <div className="divide-y divide-[#F0EFEA] border border-[#E4E2DC] rounded-xl" aria-busy="true">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="flex items-center justify-between gap-3 px-4 py-3.5">
+                    <div className="space-y-1.5">
+                      <Skeleton className="h-4 w-36" />
+                      <Skeleton className="h-3.5 w-48" />
+                    </div>
+                    <Skeleton className="h-5 w-16 rounded-full" />
+                  </div>
+                ))}
               </div>
             ) : !usersData || usersData.items.length === 0 ? (
               <EmptyState
@@ -296,12 +298,14 @@ export function AdminDashboardPage() {
               />
             ) : (
               <>
-                <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl">
+                <div className="divide-y divide-[#F0EFEA] border border-[#E4E2DC] rounded-xl">
                   {usersData.items.map((u) => (
-                    <div key={u.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                    <div key={u.id} className="flex items-center justify-between gap-3 px-4 py-3.5">
                       <div className="min-w-0">
-                        <p className="font-medium text-slate-900 truncate">{u.full_name}</p>
-                        <p className="text-xs text-slate-500 truncate">{u.email}</p>
+                        <p className="text-[15px] font-medium text-[#141413] truncate">
+                          {u.full_name}
+                        </p>
+                        <p className="text-sm text-[#57564F] truncate">{u.email}</p>
                       </div>
                       <RoleBadge role={u.role} />
                     </div>

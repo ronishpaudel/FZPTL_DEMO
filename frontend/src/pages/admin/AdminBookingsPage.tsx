@@ -5,8 +5,8 @@ import {
   Button,
   Card,
   CardContent,
+  DatePicker,
   EmptyState,
-  Input,
   Modal,
   Pagination,
   Select,
@@ -34,8 +34,8 @@ const actionLabels: Record<BookingStatus, { label: string; variant: "primary" | 
 
 export function AdminBookingsPage() {
   const [statusFilter, setStatusFilter] = useState<BookingStatus | "">("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+  const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
+  const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
   const [sortOption, setSortOption] = useState("created_at:desc");
   const [page, setPage] = useState(1);
 
@@ -44,7 +44,7 @@ export function AdminBookingsPage() {
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  const [busyBookingId, setBusyBookingId] = useState<string | null>(null);
+  const [busyAction, setBusyAction] = useState<{ id: string; status: BookingStatus } | null>(null);
   const [detailBooking, setDetailBooking] = useState<Booking | null>(null);
 
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
@@ -56,8 +56,12 @@ export function AdminBookingsPage() {
     setError(null);
     const [sortBy, sortOrder] = sortOption.split(":") as ["created_at" | "scheduled_at", "asc" | "desc"];
 
-    const fromIso = dateFrom ? new Date(`${dateFrom}T00:00:00.000Z`).toISOString() : undefined;
-    const toIso = dateTo ? new Date(`${dateTo}T23:59:59.999Z`).toISOString() : undefined;
+    const fromIso = dateFrom
+      ? new Date(Date.UTC(dateFrom.getFullYear(), dateFrom.getMonth(), dateFrom.getDate(), 0, 0, 0, 0)).toISOString()
+      : undefined;
+    const toIso = dateTo
+      ? new Date(Date.UTC(dateTo.getFullYear(), dateTo.getMonth(), dateTo.getDate(), 23, 59, 59, 999)).toISOString()
+      : undefined;
 
     try {
       const response = await bookingsApi.listAllAdmin({
@@ -89,24 +93,25 @@ export function AdminBookingsPage() {
       return;
     }
 
-    setBusyBookingId(booking.id);
+    setBusyAction({ id: booking.id, status: nextStatus });
     setError(null);
     setFeedback(null);
     try {
       await bookingsApi.updateStatusAdmin(booking.id, { status: nextStatus });
       setFeedback(`Booking status updated to ${nextStatus}.`);
+      window.dispatchEvent(new Event("fzptl:admin-bookings-updated"));
       await fetchBookings();
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : "Failed to update booking status.");
     } finally {
-      setBusyBookingId(null);
+      setBusyAction(null);
     }
   };
 
   const handleConfirmAdminCancel = async () => {
     if (!cancelTarget) return;
     setCancelError(null);
-    setBusyBookingId(cancelTarget.id);
+    setBusyAction({ id: cancelTarget.id, status: "CANCELLED" });
     try {
       await bookingsApi.updateStatusAdmin(cancelTarget.id, {
         status: "CANCELLED",
@@ -115,18 +120,19 @@ export function AdminBookingsPage() {
       setCancelTarget(null);
       setCancelReason("");
       setFeedback("Booking has been cancelled.");
+      window.dispatchEvent(new Event("fzptl:admin-bookings-updated"));
       await fetchBookings();
     } catch (err) {
       setCancelError(err instanceof ApiClientError ? err.message : "Failed to cancel booking.");
     } finally {
-      setBusyBookingId(null);
+      setBusyAction(null);
     }
   };
 
   const resetFilters = () => {
     setStatusFilter("");
-    setDateFrom("");
-    setDateTo("");
+    setDateFrom(undefined);
+    setDateTo(undefined);
     setSortOption("created_at:desc");
     setPage(1);
   };
@@ -134,9 +140,11 @@ export function AdminBookingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Booking Management</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Oversee all customer orders, filter by status or date, and advance workflow states safely.
+        <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#141413]">
+          Booking Management
+        </h1>
+        <p className="mt-1 text-sm sm:text-[15px] text-[#57564F]">
+          Review all customer orders, filter by status or date, and advance valid workflow states.
         </p>
       </div>
 
@@ -163,24 +171,27 @@ export function AdminBookingsPage() {
               ]}
             />
 
-            <Input
+            <DatePicker
               label="Scheduled From"
-              type="date"
               value={dateFrom}
-              onChange={(e) => {
-                setDateFrom(e.target.value);
+              onChange={(date) => {
+                setDateFrom(date);
                 setPage(1);
               }}
+              placeholder="From date..."
+              clearable
             />
 
-            <Input
+            <DatePicker
               label="Scheduled To"
-              type="date"
               value={dateTo}
-              onChange={(e) => {
-                setDateTo(e.target.value);
+              onChange={(date) => {
+                setDateTo(date);
                 setPage(1);
               }}
+              minDate={dateFrom}
+              placeholder="To date..."
+              clearable
             />
 
             <Select
@@ -209,7 +220,7 @@ export function AdminBookingsPage() {
       </Card>
 
       {isLoading ? (
-        <TableSkeleton rows={6} />
+        <TableSkeleton rows={6} columns={6} />
       ) : !data || data.items.length === 0 ? (
         <EmptyState
           icon={<CalendarCheck className="h-6 w-6" />}
@@ -225,9 +236,9 @@ export function AdminBookingsPage() {
         />
       ) : (
         <div className="space-y-4">
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="overflow-x-auto rounded-xl border border-[#E4E2DC] bg-white">
+            <table className="min-w-full divide-y divide-[#E4E2DC] text-sm">
+              <thead className="bg-[#FAF9F5] text-left text-xs font-semibold uppercase tracking-wider text-[#57564F]">
                 <tr>
                   <th className="px-5 py-3.5">Customer</th>
                   <th className="px-5 py-3.5">Service</th>
@@ -237,29 +248,29 @@ export function AdminBookingsPage() {
                   <th className="px-5 py-3.5 text-right">Workflow Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#F0EFEA]">
                 {data.items.map((booking) => {
                   const nextStatuses = ALLOWED_BOOKING_TRANSITIONS[booking.status];
-                  const isBusy = busyBookingId === booking.id;
+                  const isRowBusy = busyAction?.id === booking.id;
 
                   return (
-                    <tr key={booking.id} className="hover:bg-slate-50/70">
+                    <tr key={booking.id} className="hover:bg-[#FAF9F5]/80 transition-colors">
                       <td className="px-5 py-4">
-                        <p className="font-semibold text-slate-900">
+                        <p className="font-semibold text-[#141413]">
                           {booking.customer?.full_name ?? "Customer"}
                         </p>
-                        <p className="text-xs text-slate-500">{booking.customer?.email}</p>
+                        <p className="text-xs text-[#57564F]">{booking.customer?.email}</p>
                       </td>
                       <td className="px-5 py-4">
-                        <p className="font-medium text-slate-900">
+                        <p className="font-medium text-[#141413]">
                           {booking.service?.name ?? "Service"}
                         </p>
-                        <p className="text-xs text-slate-500">{booking.service?.category}</p>
+                        <p className="text-xs text-[#57564F]">{booking.service?.category}</p>
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap text-slate-700">
+                      <td className="px-5 py-4 whitespace-nowrap text-[#57564F]">
                         {formatDateTime(booking.scheduled_at)}
                       </td>
-                      <td className="px-5 py-4 whitespace-nowrap font-semibold text-slate-900">
+                      <td className="px-5 py-4 whitespace-nowrap font-semibold text-[#141413]">
                         {formatCurrency(booking.total_price)}
                       </td>
                       <td className="px-5 py-4 whitespace-nowrap">
@@ -272,18 +283,19 @@ export function AdminBookingsPage() {
                             size="sm"
                             onClick={() => setDetailBooking(booking)}
                           >
-                            <Eye className="h-3.5 w-3.5" />
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                             Details
                           </Button>
                           {nextStatuses.map((target) => {
                             const cfg = actionLabels[target];
+                            const isBtnLoading = isRowBusy && busyAction?.status === target;
                             return (
                               <Button
                                 key={target}
                                 variant={cfg.variant}
                                 size="sm"
-                                isLoading={isBusy}
-                                disabled={isBusy}
+                                isLoading={isBtnLoading}
+                                disabled={isRowBusy}
                                 onClick={() => void handleTransition(booking, target)}
                               >
                                 {cfg.label}
@@ -367,7 +379,7 @@ export function AdminBookingsPage() {
 
       <Modal
         isOpen={Boolean(cancelTarget)}
-        onClose={() => !busyBookingId && setCancelTarget(null)}
+        onClose={() => !busyAction && setCancelTarget(null)}
         title="Admin Cancel Booking"
         description={
           cancelTarget
@@ -378,14 +390,14 @@ export function AdminBookingsPage() {
           <>
             <Button
               variant="outline"
-              disabled={Boolean(busyBookingId)}
+              disabled={Boolean(busyAction)}
               onClick={() => setCancelTarget(null)}
             >
               Back
             </Button>
             <Button
               variant="danger"
-              isLoading={Boolean(busyBookingId)}
+              isLoading={busyAction?.status === "CANCELLED"}
               onClick={handleConfirmAdminCancel}
             >
               Confirm Cancellation

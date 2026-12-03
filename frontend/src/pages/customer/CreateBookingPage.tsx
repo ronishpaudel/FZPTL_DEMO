@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { isSameDay, startOfToday } from "date-fns";
+import dayjs from "dayjs";
 import { ArrowLeft, CalendarCheck, Clock, ShieldCheck } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -9,22 +11,18 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  Input,
+  DatePicker,
+  MuiTimeClockField,
   Select,
   Skeleton,
   Textarea,
+  type TimeValue,
 } from "@/components/ui";
-import { ApiClientError } from "@/lib/api";
+import { ApiClientError, getApiErrorMessage, getApiFieldErrors } from "@/lib/api";
 import { bookingsApi } from "@/lib/bookingsApi";
 import { formatCurrency, formatDuration } from "@/lib/formatters";
 import { servicesApi } from "@/lib/servicesApi";
 import type { Service } from "@/types";
-
-function getMinLocalDateTime(): string {
-  const now = new Date(Date.now() + 5 * 60 * 1000);
-  const offsetMs = now.getTimezoneOffset() * 60 * 1000;
-  return new Date(now.getTime() - offsetMs).toISOString().slice(0, 16);
-}
 
 export function CreateBookingPage() {
   const [searchParams] = useSearchParams();
@@ -33,12 +31,17 @@ export function CreateBookingPage() {
 
   const [services, setServices] = useState<Service[]>([]);
   const [selectedServiceId, setSelectedServiceId] = useState(initialServiceId);
-  const [scheduledLocal, setScheduledLocal] = useState("");
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  const [selectedTime, setSelectedTime] = useState<TimeValue | null>(null);
   const [notes, setNotes] = useState("");
 
   const [isLoadingServices, setIsLoadingServices] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<{ serviceId?: string; scheduledAt?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<{
+    serviceId?: string;
+    date?: string;
+    time?: string;
+  }>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -57,7 +60,6 @@ export function CreateBookingPage() {
       if (initialServiceId) {
         const exists = response.items.some((s) => s.id === initialServiceId);
         if (!exists) {
-          // Fetch directly in case it is unavailable or on a deeper list
           try {
             const direct = await servicesApi.getById(initialServiceId);
             setServices((prev) => [direct, ...prev]);
@@ -84,21 +86,40 @@ export function CreateBookingPage() {
     [services, selectedServiceId],
   );
 
+  const combinedDateTime = useMemo(() => {
+    if (!selectedDate || !selectedTime) return null;
+    return new Date(
+      selectedDate.getFullYear(),
+      selectedDate.getMonth(),
+      selectedDate.getDate(),
+      selectedTime.hours,
+      selectedTime.minutes,
+      0,
+      0,
+    );
+  }, [selectedDate, selectedTime]);
+
+  const minTimeForSelectedDay = useMemo(() => {
+    if (!selectedDate || !isSameDay(selectedDate, new Date())) return undefined;
+    return dayjs().add(1, "minute");
+  }, [selectedDate]);
+
   const validate = (): boolean => {
-    const errors: { serviceId?: string; scheduledAt?: string } = {};
+    const errors: { serviceId?: string; date?: string; time?: string } = {};
     if (!selectedServiceId) {
       errors.serviceId = "Please select a service to book.";
     } else if (selectedService && (!selectedService.is_available || !selectedService.is_active)) {
       errors.serviceId = "This service is currently unavailable for booking.";
     }
 
-    if (!scheduledLocal) {
-      errors.scheduledAt = "Please choose a booking date and time.";
-    } else {
-      const parsed = new Date(scheduledLocal);
-      if (Number.isNaN(parsed.getTime()) || parsed.getTime() <= Date.now()) {
-        errors.scheduledAt = "Booking date and time must be in the future.";
-      }
+    if (!selectedDate) {
+      errors.date = "Please pick a booking date.";
+    }
+    if (!selectedTime) {
+      errors.time = "Please pick a booking time from the clock.";
+    }
+    if (selectedDate && selectedTime && combinedDateTime && combinedDateTime.getTime() <= Date.now()) {
+      errors.time = "Booking date and time must be in the future.";
     }
 
     setFieldErrors(errors);
@@ -108,14 +129,13 @@ export function CreateBookingPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
-    if (!validate()) return;
+    if (!validate() || !combinedDateTime) return;
 
     setIsSubmitting(true);
     try {
-      const scheduledIsoUtc = new Date(scheduledLocal).toISOString();
       await bookingsApi.create({
         service_id: selectedServiceId,
-        scheduled_at: scheduledIsoUtc,
+        scheduled_at: combinedDateTime.toISOString(),
         notes: notes.trim() || undefined,
       });
       navigate("/bookings", {
@@ -123,18 +143,25 @@ export function CreateBookingPage() {
         state: { successMessage: "Booking created successfully and is now pending confirmation." },
       });
     } catch (err) {
-      if (err instanceof ApiClientError) {
-        setSubmitError(err.message);
-      } else {
-        setSubmitError("Failed to create booking. Please try again.");
+      const serverFieldErrors = getApiFieldErrors(err);
+      if (Object.keys(serverFieldErrors).length > 0) {
+        setFieldErrors({
+          serviceId: serverFieldErrors.service_id,
+          time: serverFieldErrors.scheduled_at,
+        });
       }
+      setSubmitError(
+        err instanceof ApiClientError
+          ? getApiErrorMessage(err, "Failed to create booking. Please try again.")
+          : "Failed to create booking. Please try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <Link
@@ -144,11 +171,11 @@ export function CreateBookingPage() {
             <ArrowLeft className="h-4 w-4" />
             Browse Services
           </Link>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-2 text-2xl sm:text-[28px] font-bold tracking-tight text-[#141413]">
             Schedule a Booking
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Choose your service, preferred date/time, and any special instructions.
+          <p className="mt-1 text-sm sm:text-[15px] text-[#57564F]">
+            Choose your service, preferred date and time, and any special instructions.
           </p>
         </div>
       </div>
@@ -187,16 +214,37 @@ export function CreateBookingPage() {
                     }))}
                   />
 
-                  <Input
-                    label="Preferred Date & Time"
-                    type="datetime-local"
-                    min={getMinLocalDateTime()}
-                    value={scheduledLocal}
-                    onChange={(e) => setScheduledLocal(e.target.value)}
-                    error={fieldErrors.scheduledAt}
-                    helperText="Times are converted to UTC automatically. Overlapping slots for the same service are prevented."
-                    required
-                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <DatePicker
+                      label="Booking Date"
+                      value={selectedDate}
+                      onChange={(date) => {
+                        setSelectedDate(date);
+                        setFieldErrors((prev) => ({ ...prev, date: undefined }));
+                      }}
+                      minDate={startOfToday()}
+                      placeholder="Select booking date..."
+                      error={fieldErrors.date}
+                      required
+                    />
+
+                    <MuiTimeClockField
+                      label="Booking Time"
+                      value={selectedTime}
+                      onChange={(time) => {
+                        setSelectedTime(time);
+                        setFieldErrors((prev) => ({ ...prev, time: undefined }));
+                      }}
+                      minTime={minTimeForSelectedDay}
+                      placeholder="Pick time..."
+                      error={fieldErrors.time}
+                      required
+                    />
+                  </div>
+
+                  <p className="text-xs text-[#57564F]">
+                    Scheduled in your local time. Overlapping bookings for the same service are prevented.
+                  </p>
 
                   <Textarea
                     label="Service Notes / Address Details"
@@ -256,6 +304,14 @@ export function CreateBookingPage() {
                         {formatDuration(selectedService.duration_minutes)}
                       </span>
                     </div>
+                    {combinedDateTime && (
+                      <div className="flex items-center justify-between text-slate-600">
+                        <span>Selected Slot</span>
+                        <span className="font-mono-code text-xs font-medium text-slate-900">
+                          {dayjs(combinedDateTime).format("MMM D, YYYY · hh:mm A")}
+                        </span>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between text-slate-600">
                       <span>Estimated Total</span>
                       <span className="text-lg font-bold text-slate-900">

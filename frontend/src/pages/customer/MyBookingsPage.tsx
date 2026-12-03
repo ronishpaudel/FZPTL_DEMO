@@ -92,13 +92,15 @@ export function MyBookingsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">My Bookings</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#141413]">
+            My Bookings
+          </h1>
+          <p className="mt-1 text-sm sm:text-[15px] text-[#57564F]">
             Track status updates, view details, or cancel upcoming eligible bookings.
           </p>
         </div>
         <Link to="/bookings/new">
-          <Button>
+          <Button size="md">
             <Plus className="h-4 w-4" />
             New Booking
           </Button>
@@ -147,7 +149,7 @@ export function MyBookingsPage() {
       {error && <Alert variant="error" message={error} onRetry={() => void fetchBookings()} />}
 
       {isLoading ? (
-        <TableSkeleton rows={5} />
+        <TableSkeleton rows={5} columns={5} />
       ) : !data || data.items.length === 0 ? (
         <EmptyState
           icon={<Calendar className="h-6 w-6" />}
@@ -171,9 +173,9 @@ export function MyBookingsPage() {
         />
       ) : (
         <div className="space-y-4">
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="overflow-x-auto rounded-xl border border-[#E4E2DC] bg-white">
+            <table className="min-w-full divide-y divide-[#E4E2DC] text-sm">
+              <thead className="bg-[#FAF9F5] text-left text-xs font-semibold uppercase tracking-wider text-[#57564F]">
                 <tr>
                   <th className="px-5 py-3.5">Service</th>
                   <th className="px-5 py-3.5">Scheduled For</th>
@@ -182,22 +184,22 @@ export function MyBookingsPage() {
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#F0EFEA]">
                 {data.items.map((booking) => (
-                  <tr key={booking.id} className="hover:bg-slate-50/70">
+                  <tr key={booking.id} className="hover:bg-[#FAF9F5]/80 transition-colors">
                     <td className="px-5 py-4">
-                      <p className="font-semibold text-slate-900">
+                      <p className="font-semibold text-[#141413]">
                         {booking.service?.name ?? "Service"}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#57564F]">
                         {booking.service?.category}
                         {booking.service ? ` • ${formatDuration(booking.service.duration_minutes)}` : ""}
                       </p>
                     </td>
-                    <td className="px-5 py-4 text-slate-700 whitespace-nowrap">
+                    <td className="px-5 py-4 text-[#57564F] whitespace-nowrap">
                       {formatDateTime(booking.scheduled_at)}
                     </td>
-                    <td className="px-5 py-4 font-semibold text-slate-900 whitespace-nowrap">
+                    <td className="px-5 py-4 font-semibold text-[#141413] whitespace-nowrap">
                       {formatCurrency(booking.total_price)}
                     </td>
                     <td className="px-5 py-4 whitespace-nowrap">

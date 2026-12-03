@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Edit2, Plus, Power, RotateCcw, Wrench } from "lucide-react";
+import { Edit2, ImagePlus, Plus, Power, RotateCcw, Wrench } from "lucide-react";
 import {
   Alert,
   AvailabilityBadge,
@@ -14,7 +14,7 @@ import {
   TableSkeleton,
   Textarea,
 } from "@/components/ui";
-import { ApiClientError } from "@/lib/api";
+import { ApiClientError, getApiErrorMessage, getApiFieldErrors } from "@/lib/api";
 import { formatCurrency, formatDuration } from "@/lib/formatters";
 import { servicesApi } from "@/lib/servicesApi";
 import type { PaginatedResponse, Service } from "@/types";
@@ -70,25 +70,47 @@ export function AdminServicesPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await servicesApi.list({
-        page,
-        page_size: 10,
-        search: debouncedSearch || undefined,
-        include_inactive: true,
-        sort_by: "created_at",
-        sort_order: "desc",
-      });
-
-      const filteredItems =
-        statusFilter === "all"
-          ? response.items
-          : response.items.filter((svc) =>
-              statusFilter === "active" ? svc.is_active : !svc.is_active,
-            );
-
-      setData({ ...response, items: filteredItems });
+      if (statusFilter === "all") {
+        const response = await servicesApi.list({
+          page,
+          page_size: 10,
+          search: debouncedSearch || undefined,
+          include_inactive: true,
+          sort_by: "created_at",
+          sort_order: "desc",
+        });
+        setData(response);
+      } else {
+        const response = await servicesApi.list({
+          page: 1,
+          page_size: 100,
+          search: debouncedSearch || undefined,
+          include_inactive: true,
+          sort_by: "created_at",
+          sort_order: "desc",
+        });
+        const filteredItems = response.items.filter((svc) =>
+          statusFilter === "active" ? svc.is_active : !svc.is_active,
+        );
+        const pageSize = 10;
+        const total = filteredItems.length;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        const safePage = Math.min(page, totalPages);
+        const start = (safePage - 1) * pageSize;
+        setData({
+          items: filteredItems.slice(start, start + pageSize),
+          total,
+          page: safePage,
+          page_size: pageSize,
+          total_pages: totalPages,
+        });
+      }
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Failed to load services.");
+      setError(
+        err instanceof ApiClientError
+          ? getApiErrorMessage(err, "Failed to load services.")
+          : "Failed to load services.",
+      );
     } finally {
       setIsLoading(false);
     }
@@ -128,9 +150,12 @@ export function AdminServicesPage() {
     if (form.description.trim().length < 5) {
       errors.description = "Description must be at least 5 characters.";
     }
-    const priceNum = Number(form.price);
-    if (form.price === "" || Number.isNaN(priceNum) || priceNum < 0) {
+    const trimmedPrice = form.price.trim();
+    const priceNum = Number(trimmedPrice);
+    if (trimmedPrice === "" || Number.isNaN(priceNum) || priceNum < 0) {
       errors.price = "Price must be a valid non-negative number.";
+    } else if (!/^\d+(\.\d{1,2})?$/.test(trimmedPrice)) {
+      errors.price = "Price can have at most 2 decimal places.";
     }
     const durationNum = Number(form.duration_minutes);
     if (!Number.isInteger(durationNum) || durationNum <= 0 || durationNum > 1440) {
@@ -165,7 +190,21 @@ export function AdminServicesPage() {
       setIsModalOpen(false);
       await fetchServices();
     } catch (err) {
-      setFormSubmitError(err instanceof ApiClientError ? err.message : "Could not save service.");
+      const serverFieldErrors = getApiFieldErrors(err);
+      if (Object.keys(serverFieldErrors).length > 0) {
+        setFormErrors({
+          name: serverFieldErrors.name,
+          category: serverFieldErrors.category,
+          description: serverFieldErrors.description,
+          price: serverFieldErrors.price,
+          duration_minutes: serverFieldErrors.duration_minutes,
+        });
+      }
+      setFormSubmitError(
+        err instanceof ApiClientError
+          ? getApiErrorMessage(err, "Could not save service.")
+          : "Could not save service.",
+      );
     } finally {
       setIsSaving(false);
     }
@@ -214,12 +253,14 @@ export function AdminServicesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Service Management</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#141413]">
+            Service Management
+          </h1>
+          <p className="mt-1 text-sm sm:text-[15px] text-[#57564F]">
             Create services, update pricing, toggle availability, or deactivate retired offerings.
           </p>
         </div>
-        <Button onClick={openCreateModal}>
+        <Button size="md" onClick={openCreateModal}>
           <Plus className="h-4 w-4" />
           Add New Service
         </Button>
@@ -241,7 +282,10 @@ export function AdminServicesPage() {
           <Select
             aria-label="Filter by status"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}
+            onChange={(e) => {
+              setStatusFilter(e.target.value as "all" | "active" | "inactive");
+              setPage(1);
+            }}
             options={[
               { value: "all", label: "All Services (Active & Inactive)" },
               { value: "active", label: "Active Only" },
@@ -252,7 +296,7 @@ export function AdminServicesPage() {
       </Card>
 
       {isLoading ? (
-        <TableSkeleton rows={6} />
+        <TableSkeleton rows={6} columns={6} />
       ) : !data || data.items.length === 0 ? (
         <EmptyState
           icon={<Wrench className="h-6 w-6" />}
@@ -413,6 +457,22 @@ export function AdminServicesPage() {
             rows={3}
             required
           />
+
+          <div className="space-y-1.5">
+            <span className="block text-sm font-medium text-slate-700">Service Image</span>
+            <label
+              aria-disabled="true"
+              className="flex items-center gap-3 rounded-lg border border-dashed border-[#D8D5CD] bg-[#F7F6F2] px-4 py-3 text-sm text-[#8A8880] cursor-not-allowed select-none"
+            >
+              <ImagePlus className="h-5 w-5 shrink-0 text-[#8A8880]" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="font-medium text-[#57564F]">Upload service cover image</p>
+                <p className="text-xs text-[#8A8880]">PNG, JPG, or WEBP</p>
+              </div>
+              <input type="file" accept="image/*" disabled className="sr-only" />
+            </label>
+            <p className="text-xs text-slate-500">Image upload is currently not available.</p>
+          </div>
 
           <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
             <input

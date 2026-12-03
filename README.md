@@ -51,12 +51,12 @@ FZPTL/
 │   │   ├── repositories/        # Data-access queries, eager loading, row locks
 │   │   ├── schemas/             # Pydantic v2 request/response DTOs
 │   │   └── services/            # Business rules, overlap checks, booking state machine
-│   ├── tests/                   # Pytest unit & integration tests (21 test cases)
+│   ├── tests/                   # Pytest unit & integration tests (24 test cases)
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
-│   │   ├── components/          # Reusable UI primitives & Header/Footer/AppLayout
+│   │   ├── components/          # Reusable UI primitives, landing showcase, service covers & layouts
 │   │   ├── context/             # AuthContext provider
 │   │   ├── hooks/               # useAuth hook
 │   │   ├── lib/                 # Typed API client, storage, formatters
@@ -168,12 +168,12 @@ For diagrams and interview deep-dive notes, see [docs/architecture.md](docs/arch
 ### Prerequisites
 - Python 3.11+ (tested on Python 3.12)
 - Node.js 20+ & npm
-- PostgreSQL 16 running locally (with one empty database created, e.g. `fptl` or `fzptl_booking`)
+- PostgreSQL 16 running locally (with one empty database created, e.g. `fzptl_booking`)
 
 ### 1. Configure Environment Files
 Copy [.env.example](.env.example) to `.env` in the project root (`FZPTL/.env`) and update `DATABASE_URL` with your local PostgreSQL password and database name:
 ```env
-DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/fptl
+DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/fzptl_booking
 JWT_SECRET_KEY=replace-with-a-strong-32-char-random-secret
 ```
 Create `frontend/.env.local` from [frontend/.env.example](frontend/.env.example):
@@ -304,8 +304,8 @@ Interactive OpenAPI docs: **`GET /docs`** (Swagger) and **`GET /redoc`**. Base p
 cd backend
 .\.venv\Scripts\pytest.exe
 ```
-Covers 21 automated tests across:
-- Auth registration, role-escalation guard, duplicate email (`409`), login, JWT expiration/tampering (`401`), inactive accounts (`403`)
+Covers 24 automated tests across:
+- Auth registration, role-escalation guard, duplicate email (`409`), login, login rate-limiting (`429`), JWT expiration/tampering (`401`), inactive accounts (`403`)
 - RBAC enforcement on admin routes & booking ownership (`403`)
 - Service CRUD, soft-delete, search/filter/sort/pagination, category visibility
 - Booking overlap prevention (`409`), cancelled slot rebooking, past-date rejection (`400`), price snapshotting

@@ -37,7 +37,7 @@ Start both Backend and Frontend locally, log in with the seeded demo accounts, a
    - Open `/admin/bookings`: filter by status/date, advance a booking `PENDING -> CONFIRMED -> IN_PROGRESS -> COMPLETED`, and point out that terminal states (`COMPLETED`, `CANCELLED`) offer no further transitions.
 4. **Architecture & Challenges (45s)**:
    - Briefly show the repo folder structure (`backend/app/{api,services,repositories,models,schemas}` and `frontend/src/{pages,components,lib,types}`).
-   - Mention how row-level locking (`SELECT ... FOR UPDATE`) + partial unique index prevent double-booking, and how `pytest` verifies 21 automated test cases.
+   - Mention how row-level locking (`SELECT ... FOR UPDATE`) + partial unique index prevent double-booking, and how `pytest` verifies 24 automated test cases.
 
 ---
 

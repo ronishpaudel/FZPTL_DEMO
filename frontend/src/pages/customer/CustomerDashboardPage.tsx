@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, Briefcase, CalendarCheck, CalendarPlus, CheckCircle2, Clock } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Briefcase, CheckCircle2, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
   Alert,
@@ -49,106 +49,102 @@ export function CustomerDashboardPage() {
   }, [loadDashboard]);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Welcome back, {user?.full_name}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Manage your service appointments and track order progress.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link to="/services">
-            <Button variant="outline">
-              <Briefcase className="h-4 w-4" />
-              Browse Services
-            </Button>
-          </Link>
-          <Link to="/bookings/new">
-            <Button>
-              <CalendarPlus className="h-4 w-4" />
-              Book a Service
-            </Button>
-          </Link>
-        </div>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#141413]">
+          Welcome back, {user?.full_name}
+        </h1>
+        <p className="mt-1 text-sm sm:text-[15px] text-[#57564F]">
+          Manage your service appointments and track order progress.
+        </p>
       </div>
 
       {error && <Alert variant="error" message={error} onRetry={() => void loadDashboard()} />}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {isLoading ? (
-          Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i}>
-              <CardContent className="p-5 space-y-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-8 w-16" />
-              </CardContent>
-            </Card>
-          ))
-        ) : stats ? (
-          <>
-            <Card>
-              <CardContent className="p-5 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                    Total Bookings
-                  </p>
-                  <p className="mt-2 text-3xl font-bold text-slate-900">{stats.total}</p>
+      {isLoading ? (
+        <div
+          className="overflow-hidden rounded-2xl bg-[#141413] border border-[#141413]"
+          aria-busy="true"
+          aria-label="Loading booking summary"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-5 p-6 sm:p-7">
+            <div className="space-y-2.5">
+              <Skeleton className="h-4 w-32 bg-white/10" />
+              <Skeleton className="h-10 w-24 bg-white/15" />
+              <Skeleton className="h-4 w-56 bg-white/10" />
+            </div>
+            <Skeleton className="h-10 w-40 rounded-full bg-white/15" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/10 border-t border-white/10 bg-white/[0.02]">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="flex items-start gap-3.5 px-6 py-5">
+                <Skeleton className="mt-1 h-5 w-5 rounded-md bg-white/15 shrink-0" />
+                <div className="space-y-2">
+                  <Skeleton className="h-6 w-12 bg-white/15" />
+                  <Skeleton className="h-3.5 w-20 bg-white/10" />
+                  <Skeleton className="h-3 w-28 bg-white/10" />
                 </div>
-                <div className="rounded-xl bg-slate-100 p-3 text-slate-600">
-                  <CalendarCheck className="h-6 w-6" />
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : stats ? (
+        <section
+          aria-label="Booking summary"
+          className="overflow-hidden rounded-2xl bg-[#141413] text-[#F7F6F2] border border-[#141413]"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-5 p-6 sm:p-7">
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium text-[#B5B2A8]">Total Bookings</p>
+              <p className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                {stats.total}
+              </p>
+              <p className="text-sm text-[#B5B2A8]">
+                Your scheduled, active, and completed service orders
+              </p>
+            </div>
 
-            <Card>
-              <CardContent className="p-5 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-amber-700">
-                    Pending
-                  </p>
-                  <p className="mt-2 text-3xl font-bold text-slate-900">{stats.pending}</p>
-                </div>
-                <div className="rounded-xl bg-amber-50 p-3 text-amber-600">
-                  <Clock className="h-6 w-6" />
-                </div>
-              </CardContent>
-            </Card>
+            <Link
+              to="/bookings/new"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#141413] hover:bg-[#F3F1EC] transition-colors self-start"
+            >
+              Book a Service
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
 
-            <Card>
-              <CardContent className="p-5 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-blue-700">
-                    Active (Confirmed / In Progress)
-                  </p>
-                  <p className="mt-2 text-3xl font-bold text-slate-900">
-                    {stats.confirmed + stats.in_progress}
-                  </p>
-                </div>
-                <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
-                  <Briefcase className="h-6 w-6" />
-                </div>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/10 border-t border-white/10 bg-white/[0.02]">
+            <div className="flex items-start gap-3.5 px-6 py-5">
+              <Clock className="mt-1 h-5 w-5 shrink-0 text-[#5EEAD4]" aria-hidden="true" />
+              <div>
+                <p className="text-2xl font-bold text-white leading-none">{stats.pending}</p>
+                <p className="mt-1.5 text-sm font-medium text-[#E4E2DC]">Pending</p>
+                <p className="text-xs text-[#9E9B92]">Awaiting confirmation</p>
+              </div>
+            </div>
 
-            <Card>
-              <CardContent className="p-5 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-emerald-700">
-                    Completed
-                  </p>
-                  <p className="mt-2 text-3xl font-bold text-slate-900">{stats.completed}</p>
-                </div>
-                <div className="rounded-xl bg-emerald-50 p-3 text-emerald-600">
-                  <CheckCircle2 className="h-6 w-6" />
-                </div>
-              </CardContent>
-            </Card>
-          </>
-        ) : null}
-      </div>
+            <div className="flex items-start gap-3.5 px-6 py-5">
+              <Briefcase className="mt-1 h-5 w-5 shrink-0 text-[#5EEAD4]" aria-hidden="true" />
+              <div>
+                <p className="text-2xl font-bold text-white leading-none">
+                  {stats.confirmed + stats.in_progress}
+                </p>
+                <p className="mt-1.5 text-sm font-medium text-[#E4E2DC]">Active</p>
+                <p className="text-xs text-[#9E9B92]">Confirmed or in progress</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3.5 px-6 py-5">
+              <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-[#5EEAD4]" aria-hidden="true" />
+              <div>
+                <p className="text-2xl font-bold text-white leading-none">{stats.completed}</p>
+                <p className="mt-1.5 text-sm font-medium text-[#E4E2DC]">Completed</p>
+                <p className="text-xs text-[#9E9B92]">Finished orders</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
@@ -158,21 +154,33 @@ export function CustomerDashboardPage() {
             className="inline-flex items-center gap-1 text-sm font-medium text-[#0F766E] hover:text-[#115E59]"
           >
             View all
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="p-6 space-y-3">
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
+            <div className="divide-y divide-[#F0EFEA]" aria-busy="true">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4"
+                >
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-48" />
+                    <Skeleton className="h-3.5 w-40" />
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : recentBookings.length === 0 ? (
             <div className="p-6">
               <EmptyState
                 title="No bookings yet"
-                description="Explore our services and schedule your first appointment in seconds."
+                description="Browse available services and schedule your first appointment."
                 action={
                   <Link to="/services">
                     <Button>Explore Services</Button>
@@ -181,22 +189,22 @@ export function CustomerDashboardPage() {
               />
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#F0EFEA]">
               {recentBookings.map((booking) => (
                 <div
                   key={booking.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 hover:bg-slate-50/70"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 hover:bg-[#FAF9F5]"
                 >
                   <div>
-                    <p className="font-semibold text-slate-900">
+                    <p className="text-[15px] font-semibold text-[#141413]">
                       {booking.service?.name ?? "Service Booking"}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="mt-0.5 text-sm text-[#57564F]">
                       Scheduled: {formatDateTime(booking.scheduled_at)}
                     </p>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-sm font-semibold text-slate-900">
+                    <span className="text-[15px] font-semibold text-[#141413]">
                       {formatCurrency(booking.total_price)}
                     </span>
                     <StatusBadge status={booking.status} />
